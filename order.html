@@ -83,12 +83,7 @@ function emailCopy(o,ref){saveCustomer();
  if(!config||!config.order_email)return Promise.resolve(false);
  const lines=[...cart.values()].map(v=>v.qty+' × '+v.name+' · '+v.variant+' · '+money(v.price*v.qty));
  const a=o.address,cust=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('cemail').value.trim())?$('cemail').value.trim():'';
- return fetch('https://formsubmit.co/ajax/'+encodeURIComponent(config.order_email),{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({
-  _subject:'طلب جديد — مطعم جمعية الصليبية ق٥ ('+ref+')',_template:'box',_captcha:'false',...(cust?{email:cust,_replyto:cust,_autoresponse:'شكراً لطلبك من مطعم جمعية الصليبية قطعة ٥ 🌹 استلمنا طلبك، وخلال 10 دقائق رح يتم تأكيده أو رفضه ونتواصل معك. للاستفسار: واتساب 55600914 أو 24670456. — Thank you! We received your order; it will be confirmed or declined within 10 minutes.'}:{}),
-  'الاسم':o.name,'الهاتف':o.phone,'الاستلام':o.order_type==='delivery'?'توصيل':'من المطعم',
-  'العنوان':o.order_type==='delivery'?[a.area,'قطعة '+a.block,'شارع '+a.street,'منزل '+a.house,a.floor&&'دور '+a.floor,a.apartment&&'شقة '+a.apartment].filter(Boolean).join('، '):'—',
-  'الطلب':lines.join('\n'),'الإجمالي':$('total').textContent,'الدفع':o.preferred_payment==='knet'?'كي نت':'نقدي','ملاحظات':o.notes||'—','المرجع':ref
- })}).then(r=>r.ok,()=>false);
+ return fetch('https://ptcuarsdouzkwphkfahf.supabase.co/functions/v1/order-email',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({site_key:'sulaibiya-website-v1',ref,name:o.name,phone:o.phone,order_type:o.order_type==='delivery'?'توصيل':'استلام من المطعم',address:o.order_type==='delivery'?[a.area,'قطعة '+a.block,'شارع '+a.street,'منزل '+a.house,a.floor&&'دور '+a.floor,a.apartment&&'شقة '+a.apartment].filter(Boolean).join('، '):'',items:lines,total:$('total').textContent,payment:o.preferred_payment==='knet'?'كي نت':'نقدي',notes:o.notes,customer_email:cust,pos_status:/^S-/.test(ref)?'⚠️ لم يصل للكاشير — أدخله يدوياً':(ref==='واتساب'?'طلب واتساب':'✅ وصل على الكاشير')})}).then(r=>r.ok,()=>false);
 }
 async function emailOrder(){
  const o=order(),ref='S-'+Date.now().toString(36).slice(-5).toUpperCase();
